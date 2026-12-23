@@ -1,43 +1,19 @@
 import React from 'react'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import Home from './Components/Layout/Home'
-import AboutUs from './Components/About us/AboutUs'
-import ContactUs from './Components/Contact Us/Contact'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import Courses from './Components/Our Courses/Courses'
-import CourseDetail from './Components/Our Courses/CourseDetail'
 import PrayerTimes from './Components/Prayer/PrayerTimes'
 import Quiz from './Components/Quizes/Quiz'
 
+// The old standalone pages now live as homepage sections; keep their URLs working.
 const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <Home />,
-  },
-  {
-    path: '/about-us',
-    element: <AboutUs />,
-  },
-  {
-    path: '/courses',
-    element: <Courses />,
-  },
-  {
-    path: '/contact-us',
-    element: <ContactUs />,
-  },
-  {
-    path: '/courses/:id',
-    element: <CourseDetail />,
-  },
-  {
-    path: '/prayer-times',
-    element: <PrayerTimes />,
-  },
-  {
-    path: '/quizzes',
-    element: <Quiz />,
-  },
-
+  { path: '/', element: <Home /> },
+  { path: '/prayer-times', element: <PrayerTimes /> },
+  { path: '/quizzes', element: <Quiz /> },
+  { path: '/about-us', element: <Navigate to="/#foundation" replace /> },
+  { path: '/courses', element: <Navigate to="/#programmes" replace /> },
+  { path: '/courses/:id', element: <Navigate to="/#programmes" replace /> },
+  { path: '/contact-us', element: <Navigate to="/#faq" replace /> },
+  { path: '*', element: <Navigate to="/" replace /> },
 ])
 
 const App = () => {

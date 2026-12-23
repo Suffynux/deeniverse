@@ -1,56 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Amiri Font -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Amiri&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Poppins Font -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins&display=swap"
-      rel="stylesheet"
-    />
-
-    <style>
-      body {
-        font-family: 'Poppins', sans-serif;
-      }
-    </style>
-
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Deeniverse</title>
+    <title>Deeniverse | International Institute of Quran &amp; Sunnah</title>
+    <meta name="description" content="Authentic Quran and Sunnah education for sisters and children up to 12, taught online in English and Urdu for families worldwide." />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A1424" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" href="/mark.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Figtree:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet" />
+    <script>
+      // Set the theme before first paint so there is no light flash in dark mode.
+      (function () {
+        var t;
+        try { t = localStorage.getItem('dv-theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
-     <a
-      href="https://wa.me/923265566969"
-      target="_blank"
-      rel="noopener noreferrer"
-      style="
-        position: fixed;
-        bottom: 24px;
-        right: 24px;
-        z-index: 9999;
-        background: #25d366;
-        color: white;
-        border-radius: 50%;
-        width: 56px;
-        height: 56px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        font-size: 32px;
-        text-decoration: none;
-      "
-      aria-label="Chat on WhatsApp"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="white" viewBox="0 0 24 24"><path d="M12.004 2.003c-5.523 0-10.001 4.478-10.001 10.001 0 1.769.464 3.497 1.346 5.013l-1.426 5.217 5.352-1.406c1.471.805 3.13 1.229 4.729 1.229 5.523 0 10.001-4.478 10.001-10.001s-4.478-10.001-10.001-10.001zm0 18.001c-1.463 0-2.892-.391-4.13-1.131l-.295-.174-3.176.835.847-3.093-.191-.317c-.823-1.367-1.255-2.936-1.255-4.521 0-4.418 3.584-8.002 8.002-8.002s8.002 3.584 8.002 8.002-3.584 8.002-8.002 8.002zm4.422-6.005c-.242-.121-1.434-.707-1.655-.788-.221-.081-.382-.121-.543.121-.161.242-.621.788-.761.951-.141.161-.281.181-.523.06-.242-.121-1.022-.377-1.947-1.201-.72-.641-1.207-1.432-1.35-1.674-.141-.242-.015-.373.106-.494.109-.108.242-.282.363-.423.121-.141.161-.242.242-.403.081-.161.04-.302-.02-.423-.06-.121-.543-1.312-.744-1.797-.196-.471-.396-.406-.543-.414-.141-.007-.302-.009-.463-.009-.161 0-.423.06-.645.302-.221.242-.843.825-.843 2.011s.863 2.329.983 2.491c.121.161 1.698 2.597 4.123 3.531.577.198 1.026.316 1.377.405.577.147 1.103.126 1.519.077.463-.054 1.434-.586 1.638-1.152.202-.566.202-1.051.141-1.152-.06-.101-.221-.161-.463-.282z"/></svg>
-    </a>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
