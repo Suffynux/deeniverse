@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Moon, Sun } from 'lucide-react';
 import { cities } from '../../Data/site';
+import CountryPicker from '../UI/CountryPicker';
 import { Reveal, TiltCard } from '../UI/Motion';
 
 const partsIn = (date, timeZone) => {
@@ -39,6 +40,7 @@ function FlipLang({ front, back, note }) {
 }
 
 export default function World() {
+  const [extra, setExtra] = useState(null); // place chosen from the country list
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -71,7 +73,7 @@ export default function World() {
           <h3>Classes arranged around your day</h3>
           <p>We schedule around your local time and school hours. Right now it is:</p>
           <div>
-            {cities.map(([city, tz]) => {
+            {(extra ? [[`${extra.label}, ${extra.country}`, extra.tz], ...cities] : cities).map(([city, tz]) => {
               const t = partsIn(now, tz);
               const day = t.h >= 6 && t.h < 18;
               return (
@@ -86,6 +88,7 @@ export default function World() {
               );
             })}
           </div>
+          <CountryPicker label={extra ? 'Change country' : 'Find your country'} selectedId={extra?.id} onPick={setExtra} />
           <Link to="/prayer-times" className="text-link">See today&rsquo;s prayer times &rarr;</Link>
         </Reveal>
       </div>

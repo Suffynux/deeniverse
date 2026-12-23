@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Download, RotateCcw } from 'lucide-react';
 import quizData from './Data';
@@ -14,7 +14,17 @@ const flip = {
   transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
 };
 
+const CERT_WIDTH = 800; // matches .cert in index.css
+
 const Quiz = () => {
+  const [certScale, setCertScale] = useState(1);
+  // Shrinks the certificate to fit narrow screens, so all of it is visible.
+  const fitRef = useCallback((el) => {
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setCertScale(Math.min(1, entry.contentRect.width / CERT_WIDTH)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [userName, setUserName] = useState('');
   const [nameError, setNameError] = useState(false);
   const [stage, setStage] = useState('start'); // start | quiz | done
@@ -49,7 +59,12 @@ const Quiz = () => {
     try {
       // Loaded on demand: the PDF libraries are most of the bundle otherwise.
       const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
-      const canvas = await html2canvas(document.getElementById('certificate'), { scale: 2, backgroundColor: '#ffffff' });
+      const canvas = await html2canvas(document.getElementById('certificate'), {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        // Drawn at full size whatever the on-screen scale; html2canvas also clips transformed elements wrongly.
+        onclone: (_, el) => Object.assign(el.style, { transform: 'none', left: '0', marginLeft: '0' }),
+      });
       const pdf = new jsPDF('landscape', 'pt', 'a4');
       const w = pdf.internal.pageSize.getWidth();
       const h = (canvas.height * w) / canvas.width;
@@ -132,7 +147,7 @@ const Quiz = () => {
                 <Confetti burst={1} count={40} />
                 <span className="label">Quiz complete</span>
                 <h1>MashaAllah, {userName.trim()}! You scored {score} out of {quizData.length}.</h1>
-                <div className="cert-scroll">
+                <div className="cert-fit" ref={fitRef} style={{ '--cert-scale': certScale }}>
                   <div id="certificate" className="cert">
                     <div className="cert-border" />
                     <img src={logo} alt="Deeniverse" className="cert-logo" />

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, Flower2, Sprout } from 'lucide-react';
 import { doors } from '../../Data/site';
@@ -8,6 +8,17 @@ import { Reveal, Stagger, TiltCard, rise } from '../UI/Motion';
 const icons = { child: Sprout, sister: Flower2, book: BookOpen };
 
 export default function Paths() {
+  // On phones and tablets the doors sit side by side and swipe; the dots follow.
+  const track = useRef(null);
+  const [active, setActive] = useState(0);
+  const offsetOf = (slot) => slot.offsetLeft + slot.offsetWidth / 2 - track.current.clientWidth / 2;
+  const onScroll = () => {
+    const { scrollLeft, children } = track.current;
+    const gaps = [...children].map((c) => Math.abs(offsetOf(c) - scrollLeft));
+    setActive(gaps.indexOf(Math.min(...gaps)));
+  };
+  const goTo = (i) => track.current.scrollTo({ left: offsetOf(track.current.children[i]), behavior: 'smooth' });
+
   return (
     <section id="paths" aria-labelledby="paths-title">
       <div className="wrap">
@@ -17,7 +28,7 @@ export default function Paths() {
           <p className="intro">Choose the door closest to yours. Each one leads to a teacher who will meet you where you are.</p>
         </Reveal>
 
-        <Stagger className="doors">
+        <Stagger className="doors" ref={track} onScroll={onScroll}>
           {doors.map((d) => {
             const Icon = icons[d.icon];
             return (
@@ -39,6 +50,11 @@ export default function Paths() {
             );
           })}
         </Stagger>
+        <div className="door-dots" role="group" aria-label="Choose a path">
+          {doors.map((d, i) => (
+            <button key={d.who} type="button" aria-label={d.who} aria-current={active === i} onClick={() => goTo(i)} />
+          ))}
+        </div>
       </div>
     </section>
   );

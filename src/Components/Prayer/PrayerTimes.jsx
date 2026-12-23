@@ -2,9 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { MapPin, Moon, Sun, Sunrise, Sunset } from 'lucide-react';
 import MainLayout from '../Layout/MainLayout';
+import CountryPicker from '../UI/CountryPicker';
 import { Octagram, Stagger, rise } from '../UI/Motion';
 
 // Calculation method per city follows the local authority's convention.
+// Places from the country list have none, so the API picks the nearest authority.
 const places = [
   { id: 'karachi', label: 'Karachi', country: 'Pakistan', tz: 'Asia/Karachi', method: 1 },
   { id: 'makkah', label: 'Makkah', country: 'Saudi Arabia', tz: 'Asia/Riyadh', method: 4 },
@@ -42,11 +44,19 @@ const dateIn = (tz) => {
 
 const PrayerTimes = () => {
   const [placeId, setPlaceId] = useState('karachi');
+  const [extra, setExtra] = useState(null); // place chosen from the country list
   const [data, setData] = useState({});
   const [error, setError] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const cache = useRef({});
-  const place = places.find((p) => p.id === placeId);
+  const shown = extra ? [...places, extra] : places;
+  const place = shown.find((p) => p.id === placeId);
+
+  const pickCountry = (picked) => {
+    const known = places.find((p) => p.label === picked.label && p.country === picked.country);
+    if (!known) setExtra(picked);
+    setPlaceId((known || picked).id);
+  };
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -57,7 +67,10 @@ const PrayerTimes = () => {
     if (cache.current[placeId]) return;
     let live = true;
     setError(false);
-    const url = `https://api.aladhan.com/v1/timingsByCity/${dateIn(place.tz)}?city=${encodeURIComponent(place.label)}&country=${encodeURIComponent(place.country)}&method=${place.method}`;
+    const query = place.coords
+      ? `timings/${dateIn(place.tz)}?latitude=${place.coords[0]}&longitude=${place.coords[1]}`
+      : `timingsByCity/${dateIn(place.tz)}?city=${encodeURIComponent(place.label)}&country=${encodeURIComponent(place.country)}`;
+    const url = `https://api.aladhan.com/v1/${query}${place.method ? `&method=${place.method}` : ''}`;
     fetch(url)
       .then((r) => r.json())
       .then((json) => {
@@ -77,11 +90,11 @@ const PrayerTimes = () => {
   let currentName = 'Isha', nextName = 'Fajr', untilNext = 0;
   if (timings) {
     const order = prayers.filter((p) => p.name !== 'Sunrise').map((p) => p.name);
-    const upcoming = order.find((n) => toMin(timings[n]) > nowMin);
-    nextName = upcoming || 'Fajr';
-    const started = [...order].reverse().find((n) => toMin(timings[n]) <= nowMin);
-    currentName = started || 'Isha';
-    untilNext = (toMin(timings[nextName]) - nowMin + 1440) % 1440;
+    // Measured around the clock, because Isha can fall after midnight in northern summers.
+    const until = (n) => (toMin(timings[n]) - nowMin + 1440) % 1440 || 1440;
+    nextName = order.reduce((a, b) => (until(b) < until(a) ? b : a));
+    currentName = order[(order.indexOf(nextName) + order.length - 1) % order.length];
+    untilNext = until(nextName);
   }
   const hh = Math.floor(untilNext / 60), mm = Math.floor(untilNext % 60), ss = Math.floor((untilNext * 60) % 60);
   const localClock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: place.tz }).format(now);
@@ -100,7 +113,7 @@ const PrayerTimes = () => {
 
           <LayoutGroup>
             <div className="filters city-filters" role="group" aria-label="Choose a city">
-              {places.map((p) => (
+              {shown.map((p) => (
                 <button key={p.id} aria-pressed={placeId === p.id} onClick={() => setPlaceId(p.id)}>
                   {placeId === p.id && <motion.span layoutId="city-pill" className="filter-pill" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
                   <span>{p.label}</span>
@@ -108,6 +121,7 @@ const PrayerTimes = () => {
               ))}
             </div>
           </LayoutGroup>
+          <CountryPicker selectedId={placeId} onPick={pickCountry} />
 
           <AnimatePresence mode="wait">
             <motion.div key={placeId} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35 }}>

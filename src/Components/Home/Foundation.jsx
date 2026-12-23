@@ -32,10 +32,16 @@ export default function Foundation() {
                 <span className="article-num">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{p.title}</h3>
               </div>
-              <p>{p.body} <b>In our classrooms:</b> {p.practice}</p>
+              <div className="article-body">
+                <p className="article-lead">{p.body}</p>
+                <div className="article-practice">
+                  <b>In our classrooms</b>
+                  <p>{p.practice}</p>
+                </div>
+              </div>
               <div className="cite">
                 <span className="ar shimmer" lang="ar">{p.arabic}</span>
-                {p.source}
+                <span className="cite-source">{p.source}</span>
               </div>
             </motion.div>
           ))}
