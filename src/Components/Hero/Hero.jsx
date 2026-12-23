@@ -1,155 +1,115 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import FullWidth from '../Layout/FullWidth.jsx';
-import Container from '../Layout/Container.jsx';
-import Button from '../UI/Button.jsx';
-import HeaderImage from '../../assets/images/head-image.png';
-import { BookOpenCheck, Landmark, Sparkles } from 'lucide-react';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import { ribbon } from '../../Data/site';
+import { WA, waLink } from '../../lib/wa';
+import { Octagram } from '../UI/Motion';
+import Sky from './Sky';
 
-const Hero = () => {
-  const [ayah, setAyah] = useState(null);
-  const [isHovering, setIsHovering] = useState(false);
+const Lantern = ({ className, delay }) => (
+  <div className={`lantern ${className}`} style={{ animationDelay: `${delay}s` }} aria-hidden="true">
+    <span className="lantern-cord" />
+    <svg viewBox="0 0 60 110">
+      <path className="l-metal" d="M30 0v8M22 8h16l4 8H18z" />
+      <path className="l-metal" d="M18 16h24l8 18H10z" />
+      <path className="l-glass" d="M12 34h36l-4 44H16z" />
+      <path className="l-frame" d="M30 34v44M21 34l-2 44M39 34l2 44" />
+      <path className="l-metal" d="M14 78h32l-6 12H20z" />
+      <path className="l-metal" d="M26 90h8l-4 14z" />
+      <circle className="l-flame" cx="30" cy="58" r="6" />
+    </svg>
+  </div>
+);
 
-  const fetchAyah = async () => {
-    try {
-      const randomAyah = Math.floor(Math.random() * 6236) + 1;
-      const response = await fetch(`https://api.alquran.cloud/v1/ayah/${randomAyah}/en.asad`);
-      const data = await response.json();
-      if (data?.data) setAyah(data.data);
-    } catch (error) {
-      console.error("Error fetching Ayah:", error);
-    }
+const ease = [0.22, 1, 0.36, 1];
+// `z` lifts each line off the portal so the 3D tilt reads as depth.
+const fadeUp = (delay, z = 20) => ({
+  style: { z },
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.9, delay, ease },
+});
+
+export default function Hero() {
+  const reduced = useReducedMotion();
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const spring = { stiffness: 90, damping: 18 };
+  const rotY = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), spring);
+  const rotX = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), spring);
+  const far = { x: useSpring(useTransform(mx, (v) => v * -26), spring), y: useSpring(useTransform(my, (v) => v * -18), spring) };
+  const near = { x: useSpring(useTransform(mx, (v) => v * 48), spring), y: useSpring(useTransform(my, (v) => v * 34), spring) };
+
+  const onMove = (e) => {
+    if (reduced || e.pointerType === 'touch') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
   };
-
-  useEffect(() => {
-    fetchAyah();
-    const interval = setInterval(fetchAyah, 15000);
-    return () => clearInterval(interval);
-  }, []);
+  const onLeave = () => { mx.set(0); my.set(0); };
 
   return (
-    <FullWidth>
-      <section className="relative w-full overflow-hidden">
-        {/* Background Image */}
-        <img 
-          src="https://images.pexels.com/photos/2233416/pexels-photo-2233416.jpeg" 
-          alt="Background" 
-          className="absolute inset-0 w-full h-full object-cover z-0" 
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#182F51]/90 via-[#366AB7]/80 to-[#C0A34E]/10 z-0" />
+    <section className="hero" aria-labelledby="hero-title" onPointerMove={onMove} onPointerLeave={onLeave}>
+      <Sky />
+      <div className="celestial" aria-hidden="true">
+        <span className="sun" />
+        <span className="moon" />
+      </div>
+      <Lantern className="lantern-l" delay={0} />
+      <Lantern className="lantern-r" delay={-1.6} />
 
-        <Container className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-10 min-h-[90vh] py-16">
-          {/* Text Section */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center md:text-left flex flex-col items-center md:items-start max-w-2xl text-white"
-          >
-            <motion.h1
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.8 }}
-              className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6"
-            >
-              <span className="bg-gradient-to-r from-[#C0A34E] to-[#fff] bg-clip-text text-transparent">
-                Discover Divine Wisdom
-              </span>
-              <br />
-              With Qur’an & Hadith
-            </motion.h1>
+      <motion.div className="hero-layer" style={far} aria-hidden="true">
+        <Octagram size={54} className="o-1" duration={22} />
+        <Octagram size={30} className="o-2" duration={16} delay={-4} />
+        <Octagram size={22} className="o-5" duration={14} delay={-2} />
+      </motion.div>
+      <motion.div className="hero-layer" style={near} aria-hidden="true">
+        <Octagram size={84} className="o-3" duration={26} delay={-8} />
+        <Octagram size={40} className="o-4" duration={19} delay={-3} />
+      </motion.div>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4, duration: 0.8 }}
-              className="text-lg text-gray-200 mb-6"
-            >
-              Learn with structured programs and certified instructors in an immersive, spiritual environment.
+      <div className="wrap hero-stage">
+        <motion.div className="portal" style={{ rotateX: rotX, rotateY: rotY }}>
+          <svg className="frame" viewBox="0 0 620 820" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="arch-stroke" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#F5A04F" />
+                <stop offset="1" stopColor="#F08622" />
+              </linearGradient>
+            </defs>
+            <path className="fill" d="M20 820 V310 A290 290 0 0 1 600 310 V820 Z" />
+            <path className="outer" d="M20 820 V310 A290 290 0 0 1 600 310 V820" stroke="url(#arch-stroke)" />
+            <path className="inner" d="M44 820 V310 A266 266 0 0 1 576 310 V820" />
+          </svg>
+          <div className="portal-glow" aria-hidden="true" />
+
+          <div className="portal-content">
+            <motion.span className="label" {...fadeUp(0.3, 20)}>The Farewell Sermon, Arafat, 10 AH</motion.span>
+            <motion.div className="ar hero-ar" lang="ar" {...fadeUp(0.5, 70)}>اللَّهُمَّ هَلْ بَلَّغْتُ</motion.div>
+            <motion.h1 id="hero-title" {...fadeUp(0.7, 45)}>&ldquo;Have I conveyed the message?&rdquo;</motion.h1>
+            <motion.p className="lead" {...fadeUp(0.9)}>
+              The Prophet Muhammad &#xFDFA; asked this at Arafat, then told those present to carry it to those who were absent. Deeniverse carries it to sisters and children up to 12, in English and Urdu, wherever they live.
             </motion.p>
+            <motion.p className="ur hero-ur" lang="ur" {...fadeUp(1.05)}>یہ پیغام عرفات سے چلا تھا، اب آپ کے گھر تک پہنچ رہا ہے۔</motion.p>
+            <motion.div className="actions" {...fadeUp(1.2, 60)}>
+              <a className="btn btn-orange btn-shine" href={waLink(WA.trial)} target="_blank" rel="noopener noreferrer">Book a free trial class</a>
+              <Link className="btn btn-line" to="/#paths">Find the right path</Link>
+            </motion.div>
+          </div>
+        </motion.div>
+      </div>
 
-            {ayah && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.6, duration: 0.5 }}
-                className="w-full"
-              >
-                <div
-                  className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/10 relative transition-all duration-300"
-                  onMouseEnter={() => setIsHovering(true)}
-                  onMouseLeave={() => setIsHovering(false)}
-                >
-                  <div className={`absolute inset-0 bg-gradient-to-r from-[#C0A34E]/10 to-transparent transition-opacity duration-500 ${isHovering ? 'opacity-100' : 'opacity-0'}`}></div>
-                  <p className="relative z-10 italic mb-3 text-white">"{ayah.text}"</p>
-                  <p className="text-right text-sm text-[#C0A34E] relative z-10">— Surah {ayah.surah.englishName}, Ayah {ayah.numberInSurah}</p>
-                </div>
-              </motion.div>
-            )}
-
-            <div className="flex flex-col sm:flex-row gap-4 mt-8 w-full sm:w-auto justify-center md:justify-start">
-              <Link to={"https://api.whatsapp.com/send/?phone=923265566969&text&type=phone_number&app_absent=0"} target='_blank'>
-              <Button className="bg-[#C0A34E] hover:bg-[#C0A34E]/90 text-[#182F51] font-semibold px-8 py-3 rounded-lg shadow-md">
-                Get Started
-              </Button>
-              </Link>
-              <Link to={"https://api.whatsapp.com/send/?phone=923265566969&text&type=phone_number&app_absent=0"} target='_blank'>
-              <Button className="bg-transparent border border-[#C0A34E] hover:bg-[#C0A34E]/10 text-white px-8 py-3 rounded-lg">
-                Start Free Trial
-              </Button>
-              </Link>
+      <div className="ribbon" aria-label="Who we serve">
+        <div className="marquee">
+          {[0, 1].map((k) => (
+            <div className="marquee-track" key={k} aria-hidden={k === 1}>
+              {[...ribbon, ...ribbon].map((r, i) => (
+                <span key={i}>{r}<i className="diamond" /></span>
+              ))}
             </div>
-
-            {/* Hadith Icons Section Below Text */}
-            <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 w-full text-center">
-              <div className="flex flex-col items-center">
-                <BookOpenCheck className="w-8 h-8 text-[#C0A34E]" />
-                <p className="text-sm text-gray-200 mt-2">Authentic Hadith</p>
-              </div>
-              <div className="flex flex-col items-center">
-                <Landmark className="w-8 h-8 text-[#C0A34E]" />
-                <p className="text-sm text-gray-200 mt-2">Islamic Principles</p>
-              </div>
-              <div className="flex flex-col items-center">
-                <Sparkles className="w-8 h-8 text-[#C0A34E]" />
-                <p className="text-sm text-gray-200 mt-2">Spiritual Uplift</p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Image Section with Icons Below */}
-          <motion.div
-            initial={{ opacity: 0, x: 50, scale: 0.95 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.8 }}
-            className="relative w-full max-w-md"
-          >
-            <div className="overflow-hidden rounded-2xl shadow-lg border border-white/10">
-              <img src={HeaderImage} alt="Quran" className="w-full h-auto object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#182F51]/30 to-transparent" />
-            </div>
-
-            {/* Icons below image */}
-            <div className="mt-6 grid grid-cols-3 gap-4 text-center">
-              <div className="flex flex-col items-center">
-                <BookOpenCheck className="w-8 h-8 text-[#C0A34E]" />
-                <span className="text-sm text-gray-200 mt-2">Guidance</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <Landmark className="w-8 h-8 text-[#C0A34E]" />
-                <span className="text-sm text-gray-200 mt-2">Knowledge</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <Sparkles className="w-8 h-8 text-[#C0A34E]" />
-                <span className="text-sm text-gray-200 mt-2">Light</span>
-              </div>
-            </div>
-          </motion.div>
-        </Container>
-      </section>
-    </FullWidth>
+          ))}
+        </div>
+      </div>
+    </section>
   );
-};
-
-export default Hero;
+}

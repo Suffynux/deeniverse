@@ -1,29 +1,31 @@
-import React from 'react'
-import Navbar from '../Navbar/Navbar'
-import Hero from '../Hero/Hero'
-import LandingPageAboutUs from '../About us/LandingPageAboutUs'
-import LandingCoures from '../Our Courses/LandingCoures'
-import "slick-carousel/slick/slick.css"; 
-import "slick-carousel/slick/slick-theme.css";
-import Footer from '../Footer/Footer'
-import FaqSection from '../Faqs/FaqSection'
-import ContactUs from '../Contact Us/Contact'
-import AboutUs from '../About us/AboutUs'
-import PrayerTimes from "../../Components/Prayer/PrayerTimes"
-import Quiz from '../Quizes/Quiz'
-const Home = () => {
-  return (
-    <div>
-        <Navbar />
-        <Hero/>
-        <LandingPageAboutUs/>    
-        <LandingCoures/>
-        <FaqSection/>
-        {/* Footer */}
-        <Quiz/>
-        <Footer />
-        </div>
-  )
-}
+import React from 'react';
+import MainLayout from './MainLayout';
+import Hero from '../Hero/Hero';
+import Paths from '../Home/Paths';
+import Foundation from '../Home/Foundation';
+import OpenToAll from '../Home/OpenToAll';
+import Programmes from '../Home/Programmes';
+import World from '../Home/World';
+import QuickQuiz from '../Home/QuickQuiz';
+import Steps from '../Home/Steps';
+import Safety from '../Home/Safety';
+import FaqSection from '../Faqs/FaqSection';
+import Closing from '../Home/Closing';
 
-export default Home
+const Home = () => (
+  <MainLayout>
+    <Hero />
+    <Paths />
+    <Foundation />
+    <OpenToAll />
+    <Programmes />
+    <World />
+    <QuickQuiz />
+    <Steps />
+    <Safety />
+    <FaqSection />
+    <Closing />
+  </MainLayout>
+);
+
+export default Home;
